@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GoldPulse — Commodity Derivatives Intelligence</title>
+  <meta name="description" content="GoldPulse: Track the Market. Understand the Moment. MCX Gold Futures relative-price anomaly detection, cross-contract price normalization, and statistical spread intelligence.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23D1B15F'><polygon points='12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2'/></svg>">
+  
+  <!-- Google Fonts: Outfit for display/headings, Inter for UI/data -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js 4.4.x via CDN for framework-free HTML5 Canvas charting -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- GoldPulse Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Centered Glass Shell Dashboard Container -->
+    <div class="glass-shell" id="app-shell">
+      
+      <!-- Vertical Sidebar Navigation -->
+      <aside class="sidebar" id="sidebar">
+        <!-- Top Logo -->
+        <div class="sidebar-top">
+          <button class="logo-btn" id="logo-btn" title="GoldPulse — Track the Market. Understand the Moment." aria-label="GoldPulse Home">
+            <div class="logo-inner">
+              <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                <circle cx="12" cy="12" r="3" fill="#D1B15F" stroke="none" />
+              </svg>
+            </div>
+          </button>
+
+          <!-- Nav Items -->
+          <nav class="sidebar-nav" aria-label="Main Navigation">
+            <button class="nav-item active" data-tab="overview" title="Overview Dashboard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="9" rx="1" />
+                <rect x="14" y="3" width="7" height="5" rx="1" />
+                <rect x="14" y="12" width="7" height="9" rx="1" />
+                <rect x="3" y="16" width="7" height="5" rx="1" />
+              </svg>
+              <span class="nav-tooltip">Overview</span>
+            </button>
+
+            <button class="nav-item" data-tab="comparison" title="Contract Comparison & Calculator">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="18" r="3" />
+                <circle cx="6" cy="6" r="3" />
+                <path d="M13 6h3a2 2 0 0 1 2 2v7" />
+                <path d="M11 18H8a2 2 0 0 1-2-2V9" />
+              </svg>
+              <span class="nav-tooltip">Comparison</span>
+            </button>
+
+            <button class="nav-item" data-tab="historical" title="Historical Relative-Spread Analysis">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                <polyline points="16 7 22 7 22 13" />
+              </svg>
+              <span class="nav-tooltip">Historical</span>
+            </button>
+
+            <button class="nav-item" data-tab="signals" title="Explainable Signal Monitor">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+              <span class="badge-dot" id="signals-badge-dot"></span>
+              <span class="nav-tooltip">Signals</span>
+            </button>
+
+            <button class="nav-item" data-tab="methodology" title="Quantitative Methodology & Formulas">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+              </svg>
+              <span class="nav-tooltip">Methodology</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Sidebar Bottom Controls -->
+        <div class="sidebar-bottom">
+          <button class="nav-item" id="btn-quick-alerts" title="Deviations & Alerts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            </svg>
+            <span class="badge-dot" id="alerts-badge-dot"></span>
+            <span class="nav-tooltip">Alerts</span>
+          </button>
+
+          <button class="nav-item" data-tab="settings" title="Settings & Data Feeds">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            <span class="nav-tooltip">Settings</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Content Container -->
+      <div class="main-wrapper">
+        <!-- Top Header Bar -->
+        <header class="header">
+          <div class="header-branding">
+            <div class="header-title-row">
+              <h1 class="header-title">Commodity Intelligence</h1>
+              <span class="brand-badge">GoldPulse Pro</span>
+            </div>
+            <p class="header-subtitle">
+              <span>MCX Gold Futures Basis & Relative-Spread Normalization</span>
+              <span class="bullet-dot">•</span>
+              <span class="status-verified">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                Research-Grade Logic
+              </span>
+            </p>
+          </div>
+
+          <!-- Header Global Controls -->
+          <div class="header-controls">
+            <!-- Data Source Provenance Pill -->
+            <div class="control-badge" id="data-status-badge">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#D1B15F" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+              <div class="badge-text-stack">
+                <span class="badge-sub" id="data-source-type">DEMO DATA</span>
+                <span class="badge-main" id="data-date-range">Loading...</span>
+              </div>
+            </div>
+
+            <!-- Benchmark Contract Selector -->
+            <div class="control-select-group">
+              <label for="benchmark-select">Bench:</label>
+              <select id="benchmark-select" class="custom-select">
+                <option value="GOLDM" selected>GOLDM (100g)</option>
+                <option value="GOLDTEN">GOLDTEN (10g)</option>
+              </select>
+            </div>
+
+            <!-- Rolling Window Lookback Selector -->
+            <div class="control-select-group">
+              <label for="lookback-select">Window:</label>
+              <select id="lookback-select" class="custom-select">
+                <option value="10">10 Days</option>
+                <option value="20" selected>20 Days</option>
+                <option value="30">30 Days</option>
+                <option value="60">60 Days</option>
+              </select>
+            </div>
+
+            <!-- Import Bhavcopy Trigger -->
+            <button class="btn btn-secondary btn-icon" id="btn-open-import" title="Import Genuine MCX Bhavcopy CSV">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
+              <span>Import CSV</span>
+            </button>
+
+            <!-- Refresh Button -->
+            <button class="btn btn-icon-only" id="btn-refresh" title="Refresh Live Data & Analytics">
+              <svg id="refresh-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
+            </button>
+
+            <!-- User Avatar -->
+            <div class="user-avatar" title="GoldPulse Session Analyst">
+              <span>GP</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- View Containers Area -->
+        <main class="content-area" id="content-area">
+          
+          <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+          <section class="tab-view active" id="view-overview">
+            <!-- Top Asymmetrical Grid (Hero Card 7 cols + Right Stack 5 cols) -->
+            <div class="overview-grid">
+              <!-- Left Hero Feature Card -->
+              <div class="hero-card">
+                <div class="hero-glow-gold"></div>
+                <div class="hero-glow-emerald"></div>
+
+                <!-- Abstract Decorative Bullion Lattice SVG -->
+                <div class="hero-art">
+                  <svg viewBox="0 0 200 200" fill="none">
+                    <circle cx="100" cy="100" r="85" stroke="#D1B15F" stroke-width="1" stroke-dasharray="4 4" opacity="0.5" />
+                    <circle cx="100" cy="100" r="70" stroke="url(#goldGradient)" stroke-width="1.5" opacity="0.8" />
+                    <circle cx="100" cy="100" r="50" stroke="#84A98C" stroke-width="1" opacity="0.5" />
+                    <circle cx="100" cy="100" r="30" stroke="#D1B15F" stroke-width="2" opacity="0.9" />
+                    <line x1="100" y1="15" x2="100" y2="185" stroke="#D1B15F" stroke-width="0.75" opacity="0.3" />
+                    <line x1="15" y1="100" x2="185" y2="100" stroke="#D1B15F" stroke-width="0.75" opacity="0.3" />
+                    <circle cx="100" cy="100" r="8" fill="#D1B15F" opacity="0.8" />
+                    <defs>
+                      <linearGradient id="goldGradient" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#F5E09A" />
+                        <stop offset="0.5" stop-color="#D1B15F" />
+                        <stop offset="1" stop-color="#A68336" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </div>
+
+                <div class="hero-content">
+                  <div class="hero-chip">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#D1B15F" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+                    <span>Quantitative MCX Commodity Normalization</span>
+                  </div>
+
+                  <h2 class="hero-title">
+                    Understand Gold <br>
+                    <span class="text-gold-gradient">Beyond Price</span>
+                  </h2>
+
+                  <p class="hero-desc">
+                    Uncovering hidden dislocations across <strong class="text-white">GOLDM</strong>, <strong class="text-white">GOLDTEN</strong>, <strong class="text-white">GOLDGUINEA</strong>, and <strong class="text-white">GOLDPETAL</strong> through unit-standardized basis analytics.
+                  </p>
+
+                  <div class="hero-actions">
+                    <button class="btn btn-primary" id="btn-hero-explore">
+                      <span>Explore Contracts</span>
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </button>
+                    <button class="btn btn-glass" id="btn-hero-methodology">
+                      <span>Methodology</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Overlapping Frosted Glass KPI Strip -->
+                <div class="hero-kpi-strip">
+                  <div class="kpi-box">
+                    <span class="kpi-val" id="kpi-contracts-count">4</span>
+                    <div class="kpi-label-row">
+                      <span class="dot dot-blue"></span>
+                      <span class="kpi-label">Contracts Tracked</span>
+                    </div>
+                  </div>
+
+                  <div class="kpi-box">
+                    <span class="kpi-val">6 Pairs</span>
+                    <div class="kpi-label-row">
+                      <span class="dot dot-purple"></span>
+                      <span class="kpi-label">10g Basis Norm</span>
+                    </div>
+                  </div>
+
+                  <div class="kpi-box kpi-highlight">
+                    <span class="kpi-val text-amber" id="kpi-deviations-count">0 Active</span>
+                    <div class="kpi-label-row">
+                      <span class="dot dot-amber pulse-anim"></span>
+                      <span class="kpi-label">|Z| ≥ 1.5 Deviations</span>
+                    </div>
+                  </div>
+
+                  <div class="kpi-box">
+                    <span class="kpi-val text-emerald" id="kpi-settlement-date">Oct 2026</span>
+                    <div class="kpi-label-row">
+                      <span class="dot dot-emerald"></span>
+                      <span class="kpi-label">MCX Settlement</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Stack: Relative Price Dynamics Chart + Market Insights -->
+              <div class="overview-right-stack">
+                <!-- Relative Price Chart Card -->
+                <div class="glass-card chart-card">
+                  <div class="card-header">
+                    <div class="card-title-group">
+                      <h3 class="card-title">
+                        <span>Relative Price Dynamics</span>
+                        <span class="dot dot-amber"></span>
+                      </h3>
+                      <span class="card-subtitle-mono" id="chart-pair-label">GOLDPETAL vs GOLDM</span>
+                    </div>
+
+                    <div class="card-controls">
+                      <!-- Target Contract Selector -->
+                      <select id="chart-target-select" class="custom-select custom-select-sm">
+                        <option value="GOLDPETAL" selected>GOLDPETAL (1g)</option>
+                        <option value="GOLDGUINEA">GOLDGUINEA (8g)</option>
+                        <option value="GOLDTEN">GOLDTEN (10g)</option>
+                      </select>
+
+                      <!-- Timeframe buttons -->
+                      <div class="btn-group-segmented">
+                        <button class="seg-btn" data-range="1M">1M</button>
+                        <button class="seg-btn active" data-range="3M">3M</button>
+                        <button class="seg-btn" data-range="ALL">ALL</button>
+                      </div>
+
+                      <!-- Mode Toggle: Prices vs Spread -->
+                      <button class="btn btn-toggle-mode" id="btn-chart-mode" title="Toggle between Price Curves and Spread Z-Score">
+                        Show Spread
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Dynamic Metric Callout & Z-Score Pill -->
+                  <div class="chart-metric-bar">
+                    <div class="metric-block">
+                      <span class="metric-hero-val" id="chart-metric-val">₹--</span>
+                      <span class="metric-hero-sub" id="chart-metric-sub">Normalized 10g Base</span>
+                    </div>
+                    <span class="status-pill" id="chart-zscore-pill">Z-Score 0.00 (NORMAL)</span>
+                  </div>
+
+                  <!-- Chart Canvas Container -->
+                  <div class="canvas-wrap">
+                    <canvas id="overview-chart-canvas"></canvas>
+                  </div>
+                </div>
+
+                <!-- Market Insights & Basis Card -->
+                <div class="glass-card insight-card">
+                  <div class="card-header">
+                    <span class="card-subtitle-caps">Market Insights & Basis</span>
+                    <span class="status-pill status-pill-emerald" id="insight-rel-diff">+0.00%</span>
+                  </div>
+
+                  <div class="insight-body">
+                    <div class="insight-metric-side">
+                      <div class="sparkline-container" id="insight-sparkline">
+                        <svg viewBox="0 0 100 25" class="sparkline-svg">
+                          <path d="M 0 18 Q 20 22, 35 12 T 70 8 T 100 3" fill="none" stroke="#D1B15F" stroke-width="2.5" stroke-linecap="round" />
+                          <circle cx="100" cy="3" r="3.5" fill="#D1B15F" />
+                        </svg>
+                      </div>
+                      <div class="spread-val-row">
+                        <span class="spread-number" id="insight-spread-val">₹0.0</span>
+                        <span class="spread-unit">/ 10g</span>
+                      </div>
+                      <p class="spread-desc" id="insight-spread-desc">
+                        <span class="dot dot-amber"></span>
+                        <span>Basis premium vs Benchmark</span>
+                      </p>
+                    </div>
+
+                    <!-- Bullion Spec Preview Tile -->
+                    <div class="bullion-tile" id="insight-bullion-tile">
+                      <div class="bullion-coin-art">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#D1B15F" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                        <span class="coin-purity" id="insight-purity-label">999</span>
+                      </div>
+                      <div class="bullion-info">
+                        <span class="bullion-name" id="insight-contract-name">Gold Petal</span>
+                        <span class="bullion-lot" id="insight-lot-desc">Lot: 1g | Quote: 1g</span>
+                        <span class="bullion-grade" id="insight-grade-desc">999 Fine Bullion</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Wide Comparison Matrix Table -->
+            <div class="glass-card matrix-card">
+              <div class="matrix-card-header">
+                <div>
+                  <div class="title-with-pill">
+                    <h3 class="card-title">Contract Comparison & Relative Spreads</h3>
+                    <span class="norm-badge">Normalized to 10g Standard</span>
+                  </div>
+                  <p class="matrix-desc">
+                    Raw exchange quotes converted into uniform basis units. Differences represent relative basis premiums or discounts.
+                  </p>
+                </div>
+
+                <div class="matrix-controls">
+                  <div class="control-select-group">
+                    <label for="matrix-sort-select">Sort by:</label>
+                    <select id="matrix-sort-select" class="custom-select">
+                      <option value="spread" selected>Spread Deviation</option>
+                      <option value="zscore">Z-Score Magnitude</option>
+                      <option value="volume">Trading Volume</option>
+                      <option value="price">Normalized Price</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- List Rows Container -->
+              <div class="matrix-rows-list" id="matrix-rows-container">
+                <!-- Dynamically populated rows from script.js -->
+                <div class="matrix-loading-placeholder">Loading MCX contracts matrix...</div>
+              </div>
+            </div>
+          </section>
+
+
+          <!-- ==================== VIEW 2: CONTRACT COMPARISON ==================== -->
+          <section class="tab-view" id="view-comparison">
+            <!-- View Header Banner -->
+            <div class="glass-card banner-card">
+              <div class="banner-text">
+                <div class="title-with-pill">
+                  <h2 class="view-title">Deep Contract Comparison & Normalization</h2>
+                  <span class="norm-badge">Multi-Variant Basis</span>
+                </div>
+                <p class="view-subtitle">
+                  Evaluate quotations across differing trading lot sizes (1g to 100g) and purity fineness (995 vs 999). Never compare incompatible quotation bases directly.
+                </p>
+              </div>
+
+              <!-- Purity Toggle Switch -->
+              <div class="toggle-pill-box">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#D1B15F" stroke-width="2"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
+                <div class="toggle-text">
+                  <span class="toggle-title">Purity Adjustment</span>
+                  <span class="toggle-desc" id="purity-status-label">Raw 10g Metric Equivalence</span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="purity-toggle-check">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Side-by-Side Specifications Cards -->
+            <div class="specs-grid">
+              <!-- Benchmark Spec Card -->
+              <div class="glass-card spec-card">
+                <div class="spec-card-badge-row">
+                  <span class="tag tag-emerald">Benchmark Contract</span>
+                  <span class="mono-dim">Reference Zero Basis</span>
+                </div>
+                <h3 class="spec-title" id="bench-spec-title">Gold Mini (GOLDM)</h3>
+                <p class="spec-desc" id="bench-spec-desc">MCX benchmark mini contract. 100g delivery unit, quoted per 10 grams at 995 fineness. Highly liquid benchmark.</p>
+                
+                <div class="spec-metrics-grid">
+                  <div class="spec-metric-cell">
+                    <span class="metric-caption">Quotation Base</span>
+                    <span class="metric-data" id="bench-spec-quotation">10g (₹/10g)</span>
+                  </div>
+                  <div class="spec-metric-cell">
+                    <span class="metric-caption">Trading Lot</span>
+                    <span class="metric-data" id="bench-spec-lot">100.0 Grams</span>
+                  </div>
+                  <div class="spec-metric-cell">
+                    <span class="metric-caption">Purity Fineness</span>
+                    <span class="metric-data" id="bench-spec-purity">995 (99.5%)</span>
+                  </div>
+                  <div class="spec-metric-cell">
+                    <span class="metric-caption">Conversion Multiplier</span>
+                    <span class="metric-data text-gold" id="bench-spec-mult">1.000x</span>
+                  </div>
+                </div>
+                <div class="spec-source-box" id="bench-spec-source">
+                  MCX Circular MCX/TRD/052/2006 (Gold Mini 100g Contract Specifications)
+                </div>
+              </div>
+
+              <!-- Target Spec Card -->
+              <div class="glass-card spec-card">
+                <div class="spec-card-badge-row">
+                  <span class="tag tag-gold">Target Comparison</span>
+                  <div class="target-select-inline">
+                    <select id="target-spec-select" class="custom-select custom-select-sm">
+                      <option value="GOLDPETAL" selected>GOLDPETAL (1g)</option>
+                      <option value="GOLDGUINEA">GOLDGUINEA (8g)</option>
+                      <option value="GOLDTEN">GOLDTEN (10g)</option>
+                    </select>
+                  </div>
+                </div>
+                <h3 class="spec-title" id="target-spec-title">Gold Petal (GOLDPETAL)</h3>
+                <p class="spec-desc" id="target-spec-desc">Micro-derivative with 1-gram lot size, quoted per 1 gram at 999 fineness. Normalization to 10g requires a 10.0x factor.</p>
+
+                <div class="spec-metrics-grid">
+                  <div class="spec-metric-cell">
+                    <span class="metric-caption">Quotation Base</span>
+                    <span class="metric-data" id="target-spec-quotation">1g (₹/1g)</span>
+                  </div>
+                  <div class="spec-metric-cell">
+                    <span class="metric-caption">Trading Lot</span>
+                    <span class="metric-data" id="target-spec-lot">1.0 Gram</span>
+                  </div>
+                  <div class="spec-metric-cell">
+                    <span class="metric-caption">Purity Fineness</span>
+                    <span class="metric-data" id="target-spec-purity">999 (99.9%)</span>
+                  </div>
+                  <div class="spec-metric-cell">
+                    <span class="metric-caption">Conversion Multiplier</span>
+                    <span class="metric-data text-gold" id="target-spec-mult">10.000x</span>
+                  </div>
+                </div>
+                <div class="spec-source-box" id="target-spec-source">
+                  MCX Circular MCX/TRD/383/2019 (Gold Petal 1g Contract Specifications)
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Normalization Calculator -->
+            <div class="glass-card calculator-card">
+              <div class="calc-header">
+                <div class="calc-icon-box">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#D1B15F" stroke-width="2"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+                </div>
+                <div>
+                  <h3 class="card-title">Interactive Price Normalization Calculator</h3>
+                  <p class="calc-desc">Input any live or simulated raw contract quote to compute its true uniform basis price.</p>
+                </div>
+              </div>
+
+              <div class="calc-grid">
+                <div class="calc-inputs-col">
+                  <div class="form-group">
+                    <label for="calc-contract-select">Select Contract:</label>
+                    <select id="calc-contract-select" class="custom-select">
+                      <option value="GOLDPETAL" selected>GOLDPETAL (1g Quote)</option>
+                      <option value="GOLDGUINEA">GOLDGUINEA (8g Quote)</option>
+                      <option value="GOLDTEN">GOLDTEN (10g Quote)</option>
+                      <option value="GOLDM">GOLDM (10g Quote)</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="calc-price-input">Raw Quoted Price (₹):</label>
+                    <div class="input-with-currency">
+                      <span class="currency-symbol">₹</span>
+                      <input type="number" id="calc-price-input" class="custom-input" value="7650" step="1" min="100">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="calc-outputs-col">
+                  <div class="output-box output-primary">
+                    <span class="output-caption">Normalized 10 Gram Base Price</span>
+                    <span class="output-val text-gold" id="calc-out-10g">₹76,500.00</span>
+                    <span class="output-formula" id="calc-formula-10g">Formula: 7650 × 10.00x multiplier</span>
+                  </div>
+
+                  <div class="output-box-row">
+                    <div class="output-box">
+                      <span class="output-caption">Normalized 1 Gram Base</span>
+                      <span class="output-val" id="calc-out-1g">₹7,650.00</span>
+                    </div>
+
+                    <div class="output-box">
+                      <span class="output-caption">Purity Adjusted (995 eq.)</span>
+                      <span class="output-val text-emerald" id="calc-out-purity">₹76,193.69</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Historical Evaluation & Mean-Reversion Backtester Section -->
+            <div class="glass-card backtest-card" id="backtest-panel">
+              <div class="backtest-header">
+                <div>
+                  <div class="title-with-pill">
+                    <h3 class="card-title">Historical Spread Reversion Evaluation (Non-Lookahead)</h3>
+                    <span class="tag tag-amber" id="backtest-mode-badge">Walk-Forward Backtest</span>
+                  </div>
+                  <p class="backtest-desc">
+                    Evaluates mean-reversion with strict point-in-time signal timing: signal at Day t Close, execution fill at Day t+1 Open with 4-leg transaction friction (CTT, GST, brokerage & slippage).
+                  </p>
+                </div>
+
+                <div class="backtest-controls-row">
+                  <div class="control-select-group">
+                    <label for="bt-entry-z">Entry Z:</label>
+                    <input type="number" id="bt-entry-z" class="custom-input custom-input-xs" value="2.0" step="0.1" min="1.0" max="4.0">
+                  </div>
+                  <div class="control-select-group">
+                    <label for="bt-exit-z">Exit Z:</label>
+                    <input type="number" id="bt-exit-z" class="custom-input custom-input-xs" value="0.5" step="0.1" min="0.0" max="1.5">
+                  </div>
+                  <div class="control-select-group">
+                    <label for="bt-max-hold">Hold Days:</label>
+                    <input type="number" id="bt-max-hold" class="custom-input custom-input-xs" value="10" step="1" min="2" max="30">
+                  </div>
+                  <div class="control-select-group">
+                    <label for="bt-cost-bps">Costs (bps):</label>
+                    <input type="number" id="bt-cost-bps" class="custom-input custom-input-xs" value="5.0" step="0.5" min="0" max="25">
+                  </div>
+                  <button class="btn btn-primary" id="btn-run-backtest">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    <span>Run Backtest</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Backtest Scorecard KPIs -->
+              <div class="backtest-scorecard" id="bt-scorecard">
+                <div class="kpi-box">
+                  <span class="kpi-val" id="bt-total-trades">--</span>
+                  <div class="kpi-label-row">
+                    <span class="dot dot-blue"></span>
+                    <span class="kpi-label">Executed Signals</span>
+                  </div>
+                  <span class="mono-dim text-xs mt-1" id="bt-win-loss">-- W / -- L</span>
+                </div>
+
+                <div class="kpi-box">
+                  <span class="kpi-val text-emerald" id="bt-win-rate">--%</span>
+                  <div class="kpi-label-row">
+                    <span class="dot dot-emerald"></span>
+                    <span class="kpi-label">Win Rate %</span>
+                  </div>
+                  <span class="mono-dim text-xs mt-1" id="bt-avg-hold">Avg: -- Days</span>
+                </div>
+
+                <div class="kpi-box">
+                  <span class="kpi-val" id="bt-net-return">--%</span>
+                  <div class="kpi-label-row">
+                    <span class="dot dot-amber"></span>
+                    <span class="kpi-label">Net Return</span>
+                  </div>
+                  <span class="mono-dim text-xs mt-1" id="bt-gross-return">Gross: --%</span>
+                </div>
+
+                <div class="kpi-box">
+                  <span class="kpi-val text-gold" id="bt-profit-factor">--</span>
+                  <div class="kpi-label-row">
+                    <span class="dot dot-purple"></span>
+                    <span class="kpi-label">Profit Factor</span>
+                  </div>
+                  <span class="mono-dim text-xs mt-1" id="bt-max-dd">Max DD: --%</span>
+                </div>
+
+                <div class="kpi-box">
+                  <span class="kpi-val text-gold" id="bt-sharpe">--</span>
+                  <div class="kpi-label-row">
+                    <span class="dot dot-emerald"></span>
+                    <span class="kpi-label">Sharpe Ratio</span>
+                  </div>
+                  <span class="mono-dim text-xs mt-1">Annualized (250D)</span>
+                </div>
+              </div>
+
+              <!-- Backtest Notice & Provenance -->
+              <div class="callout-box callout-amber mt-3" id="bt-disclaimer-box">
+                <div class="callout-header">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#FBBF24" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                  <span class="callout-title" id="bt-provenance-title">Analytical Simulation Provenance</span>
+                </div>
+                <p class="text-xs text-muted" id="bt-disclaimer-text">
+                  Historical simulation results are based strictly on point-in-time MCX settlement spreads. Fills are executed at next-session Open with 4-leg friction modeling. Past statistical mean-reversion is not a guarantee of future arbitrage alpha.
+                </p>
+              </div>
+
+              <!-- Trade Log Table -->
+              <div class="table-responsive mt-3" id="bt-table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Entry Date</th>
+                      <th>Exit Date</th>
+                      <th>Hold</th>
+                      <th>Direction</th>
+                      <th>Entry Z</th>
+                      <th>Exit Z</th>
+                      <th>PnL (₹/10g)</th>
+                      <th>Net Return</th>
+                      <th>Exit Reason</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bt-trades-tbody">
+                    <tr><td colspan="9" class="text-center text-muted">Run backtest to evaluate historical mean-reversion trades.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+
+          <!-- ==================== VIEW 3: HISTORICAL ANALYSIS ==================== -->
+          <section class="tab-view" id="view-historical">
+            <div class="glass-card banner-card">
+              <div class="banner-text">
+                <div class="title-with-pill">
+                  <h2 class="view-title">Historical Relative-Spread Analysis</h2>
+                  <span class="norm-badge">Time Series Analytics</span>
+                </div>
+                <p class="view-subtitle" id="historical-subtitle">
+                  Longitudinal spread dynamics and rolling statistical dispersion across MCX contract expiries.
+                </p>
+              </div>
+
+              <div class="banner-actions">
+                <select id="historical-target-select" class="custom-select">
+                  <option value="GOLDPETAL" selected>GOLDPETAL vs GOLDM</option>
+                  <option value="GOLDGUINEA">GOLDGUINEA vs GOLDM</option>
+                  <option value="GOLDTEN">GOLDTEN vs GOLDM</option>
+                </select>
+
+                <div class="btn-group-segmented">
+                  <button class="seg-btn" data-hist-days="30">30D</button>
+                  <button class="seg-btn active" data-hist-days="60">60D</button>
+                  <button class="seg-btn" data-hist-days="90">90D</button>
+                  <button class="seg-btn" data-hist-days="0">ALL</button>
+                </div>
+
+                <button class="btn btn-secondary btn-icon" id="btn-export-csv" title="Download Time Series CSV">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>Export CSV</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Single-Day Snapshot / Insufficient History Banner -->
+            <div class="callout-box callout-amber" id="hist-snapshot-alert" style="display: none; margin-bottom: 20px;">
+              <div class="callout-header">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#FBBF24" stroke-width="2.5"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span class="callout-title" id="hist-snapshot-title">Single-Trading-Day Genuine MCX Snapshot</span>
+              </div>
+              <p class="text-xs text-muted" id="hist-snapshot-desc">
+                Historical relative-spread trends, rolling Bollinger Bands, Z-scores, and mean-reversion backtesting require multi-day time series data (minimum 5 trading sessions). Contract price normalization and cross-contract static spreads are fully active below.
+              </p>
+              <!-- 4-card snapshot breakdown -->
+              <div class="snapshot-metrics-grid mt-3" id="hist-snapshot-cards">
+                <div class="output-box">
+                  <span class="output-caption" id="snap-target-sym">Target Raw Close</span>
+                  <span class="output-val text-white" id="snap-target-raw">₹--</span>
+                  <span class="mono-dim text-xs mt-1" id="snap-target-norm">Norm 10g: ₹--</span>
+                </div>
+                <div class="output-box">
+                  <span class="output-caption" id="snap-bench-sym">Benchmark Raw Close</span>
+                  <span class="output-val text-white" id="snap-bench-raw">₹--</span>
+                  <span class="mono-dim text-xs mt-1" id="snap-bench-norm">Bench 10g: ₹--</span>
+                </div>
+                <div class="output-box">
+                  <span class="output-caption">Static Spread (10g)</span>
+                  <span class="output-val" id="snap-spread">₹--</span>
+                  <span class="mono-dim text-xs mt-1">Target - Benchmark</span>
+                </div>
+                <div class="output-box">
+                  <span class="output-caption">Relative Difference</span>
+                  <span class="output-val" id="snap-rel-diff">--%</span>
+                  <span class="mono-dim text-xs mt-1">Normalized Premium / Discount</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Historical Chart Card -->
+            <div class="glass-card chart-card" id="hist-chart-card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h3 class="card-title">Normalized Spread & Bollinger Bands (₹/10g)</h3>
+                  <span class="card-subtitle-mono">Target Minus Benchmark Spread Series</span>
+                </div>
+              </div>
+              <div class="canvas-wrap canvas-wrap-lg">
+                <canvas id="historical-chart-canvas"></canvas>
+              </div>
+            </div>
+
+            <!-- Historical Summary Table -->
+            <div class="glass-card matrix-card">
+              <div class="card-header">
+                <h3 class="card-title">Trading Sessions Log</h3>
+                <span class="norm-badge" id="hist-records-count">Showing latest 60 sessions</span>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table" id="historical-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Target Quoted</th>
+                      <th>Target (10g)</th>
+                      <th>Benchmark (10g)</th>
+                      <th>Spread (₹/10g)</th>
+                      <th>Rel. Diff %</th>
+                      <th>Rolling Mean</th>
+                      <th>Z-Score</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="historical-table-body">
+                    <tr><td colspan="9" class="text-center text-muted">Loading historical trading logs...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+
+          <!-- ==================== VIEW 4: SIGNAL MONITOR ==================== -->
+          <section class="tab-view" id="view-signals">
+            <div class="glass-card banner-card">
+              <div class="banner-text">
+                <div class="title-with-pill">
+                  <h2 class="view-title">Explainable Statistical Signal Monitor</h2>
+                  <span class="tag tag-amber">Anomaly Detection</span>
+                </div>
+                <p class="view-subtitle">
+                  Detecting unusual relative-price dislocations against rolling historical variance with causal market attribution.
+                </p>
+              </div>
+
+              <!-- Z-Threshold Slider -->
+              <div class="slider-box">
+                <div class="slider-label-row">
+                  <span class="slider-label">Threshold:</span>
+                  <span class="slider-val text-gold" id="z-threshold-display">1.5σ</span>
+                </div>
+                <input type="range" id="z-threshold-slider" min="1.0" max="3.0" step="0.1" value="1.5" class="custom-range">
+              </div>
+            </div>
+
+            <!-- Severity Filters -->
+            <div class="filter-tabs-row">
+              <button class="filter-tab active" data-severity="ALL" id="filter-all-btn">
+                All Deviations (<span id="count-all-sig">0</span>)
+              </button>
+              <button class="filter-tab" data-severity="HIGH_DEVIATION" id="filter-high-btn">
+                High Deviation ≥ 2.0σ (<span id="count-high-sig">0</span>)
+              </button>
+              <button class="filter-tab" data-severity="ELEVATED" id="filter-elev-btn">
+                Elevated 1.5σ - 2.0σ (<span id="count-elev-sig">0</span>)
+              </button>
+            </div>
+
+            <!-- Signals Grid -->
+            <div class="signals-grid" id="signals-grid-container">
+              <div class="matrix-loading-placeholder">Evaluating rolling statistical anomalies...</div>
+            </div>
+          </section>
+
+
+          <!-- ==================== VIEW 5: METHODOLOGY ==================== -->
+          <section class="tab-view" id="view-methodology">
+            <div class="glass-card banner-card">
+              <div class="banner-text">
+                <div class="title-with-pill">
+                  <h2 class="view-title">Quantitative Methodology & Normalization Logic</h2>
+                  <span class="norm-badge">Academic Reference</span>
+                </div>
+                <p class="view-subtitle">
+                  Mathematically defensible framework for MCX Gold Futures relative-price analytics, contract multipliers, and statistical mean-reversion modeling.
+                </p>
+              </div>
+            </div>
+
+            <!-- Foundational Principles Alert -->
+            <div class="callout-box callout-amber">
+              <div class="callout-header">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#FBBF24" stroke-width="2.5"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span class="callout-title">Foundational Commodity Analytics Principles</span>
+              </div>
+              <ol class="callout-list">
+                <li><strong>Never compare raw commodity quotes directly across disparate contract specifications:</strong> MCX quotes GOLDM and GOLDTEN per 10 grams, GOLDGUINEA per 8 grams, and GOLDPETAL per 1 gram. Direct comparison without normalization is mathematically invalid.</li>
+                <li><strong>Price divergence is NOT guaranteed cash arbitrage:</strong> Persistent relative spreads reflect physical minting charges, transport friction, micro-lot illiquidity, and delivery tender period obligations.</li>
+              </ol>
+            </div>
+
+            <!-- Mathematical Formulations Grid -->
+            <div class="specs-grid">
+              <div class="glass-card spec-card">
+                <h3 class="spec-title">1. Quotation Unit Normalization</h3>
+                <p class="spec-desc">Formulas used to rescale differing exchange quotation bases onto a standard ₹/10g benchmark basis:</p>
+                
+                <div class="code-box">
+                  <code>P_10g(GOLDM)      = RawClose × 1.000</code>
+                  <code>P_10g(GOLDTEN)    = RawClose × 1.000</code>
+                  <code>P_10g(GOLDGUINEA) = RawClose × (10 / 8) = RawClose × 1.250</code>
+                  <code>P_10g(GOLDPETAL)  = RawClose × (10 / 1) = RawClose × 10.000</code>
+                </div>
+
+                <p class="text-xs text-muted mt-2">
+                  <strong>Purity Factor Adjustment:</strong> GOLDPETAL delivers at 999 fineness while benchmark contracts deliver at 995 fineness:
+                </p>
+                <div class="code-box code-gold">
+                  <code>P_10g_adj(PETAL) = RawClose × 10.0 × (995 / 999) ≈ RawClose × 9.95996</code>
+                </div>
+              </div>
+
+              <div class="glass-card spec-card">
+                <h3 class="spec-title">2. Rolling Z-Score Anomaly Formulation</h3>
+                <p class="spec-desc">Rolling statistical dispersion modeling across a sliding lookback window $W$ (default 20 trading sessions):</p>
+
+                <div class="code-box">
+                  <code>Spread_t = P_target,t - P_bench,t  (in ₹/10g)</code>
+                  <code>μ_t      = (1 / W) × Σ Spread_(t-k) for k = 0..W-1</code>
+                  <code>σ_t      = sqrt[ (1 / (W - 1)) × Σ (Spread_(t-k) - μ_t)² ]</code>
+                  <code>Z_t      = (Spread_t - μ_t) / σ_t</code>
+                  <code>Bands_t  = μ_t ± (2.0 × σ_t)</code>
+                </div>
+
+                <div class="zscore-legend">
+                  <div class="legend-row"><span class="dot dot-emerald"></span> <span><strong>Normal:</strong> |Z| &lt; 1.5σ (within historical noise)</span></div>
+                  <div class="legend-row"><span class="dot dot-amber"></span> <span><strong>Elevated:</strong> 1.5σ ≤ |Z| &lt; 2.0σ (transient basis pressure)</span></div>
+                  <div class="legend-row"><span class="dot dot-rose"></span> <span><strong>High Deviation:</strong> |Z| ≥ 2.0σ (statistical dislocation)</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Regulatory Specifications Table -->
+            <div class="glass-card matrix-card">
+              <div class="card-header">
+                <h3 class="card-title">Official MCX Specification Matrix</h3>
+                <span class="norm-badge">SEBI Approved Contracts</span>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Symbol</th>
+                      <th>Contract Name</th>
+                      <th>Quotation Unit</th>
+                      <th>Trading Lot</th>
+                      <th>Purity</th>
+                      <th>10g Multiplier</th>
+                      <th>1g Multiplier</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong class="text-white">GOLDM</strong></td>
+                      <td>Gold Mini</td>
+                      <td><span class="text-gold">10g</span></td>
+                      <td>100 Grams</td>
+                      <td>995 Fineness</td>
+                      <td><strong class="text-gold">1.00x</strong></td>
+                      <td>0.100x</td>
+                    </tr>
+                    <tr>
+                      <td><strong class="text-white">GOLDTEN</strong></td>
+                      <td>Gold 10</td>
+                      <td><span class="text-gold">10g</span></td>
+                      <td>10 Grams</td>
+                      <td>995 Fineness</td>
+                      <td><strong class="text-gold">1.00x</strong></td>
+                      <td>0.100x</td>
+                    </tr>
+                    <tr>
+                      <td><strong class="text-white">GOLDGUINEA</strong></td>
+                      <td>Gold Guinea</td>
+                      <td><span class="text-gold">8g (Coin)</span></td>
+                      <td>8 Grams</td>
+                      <td>995 Fineness</td>
+                      <td><strong class="text-gold">1.25x</strong></td>
+                      <td>0.125x</td>
+                    </tr>
+                    <tr>
+                      <td><strong class="text-white">GOLDPETAL</strong></td>
+                      <td>Gold Petal</td>
+                      <td><span class="text-gold">1g (Micro)</span></td>
+                      <td>1 Gram</td>
+                      <td>999 Fineness</td>
+                      <td><strong class="text-gold">10.00x</strong></td>
+                      <td>1.000x</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+
+          <!-- ==================== VIEW 6: SETTINGS ==================== -->
+          <section class="tab-view" id="view-settings">
+            <div class="glass-card banner-card">
+              <div class="banner-text">
+                <div class="title-with-pill">
+                  <h2 class="view-title">Platform & Data Configuration</h2>
+                  <span class="norm-badge">System Status</span>
+                </div>
+                <p class="view-subtitle">
+                  Configure MCX data feeds, switch between synthetic simulation and authentic archives, and verify engine status.
+                </p>
+              </div>
+            </div>
+
+            <!-- Active Data Source Card -->
+            <div class="glass-card spec-card">
+              <div class="card-header">
+                <h3 class="card-title">Dataset Integrity & Active Source</h3>
+                <span class="status-pill status-pill-amber" id="settings-source-pill">DEMO DATASET ACTIVE</span>
+              </div>
+
+              <div class="specs-metrics-grid">
+                <div class="spec-metric-cell">
+                  <span class="metric-caption">Active Source</span>
+                  <span class="metric-data" id="settings-source-label">DEMO DATA — Synthetic MCX Simulation</span>
+                </div>
+                <div class="spec-metric-cell">
+                  <span class="metric-caption">Date Coverage</span>
+                  <span class="metric-data" id="settings-date-coverage">15-APR-2026 to 27-OCT-2026</span>
+                </div>
+                <div class="spec-metric-cell">
+                  <span class="metric-caption">Total Records</span>
+                  <span class="metric-data" id="settings-total-records">560 Records (140 Days)</span>
+                </div>
+                <div class="spec-metric-cell">
+                  <span class="metric-caption">Quality Score</span>
+                  <span class="metric-data text-emerald" id="settings-quality-score">100.0% (Validated)</span>
+                </div>
+              </div>
+
+              <div class="settings-actions-row">
+                <button class="btn btn-primary" id="btn-settings-import">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
+                  <span>Import Genuine MCX CSV</span>
+                </button>
+                <button class="btn btn-secondary" id="btn-settings-switch-demo">
+                  <span>Reset to Synthetic Demo Data</span>
+                </button>
+                <button class="btn btn-secondary" id="btn-settings-reload">
+                  <span>Reload Calculations</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Engine Health & API Status -->
+            <div class="glass-card spec-card">
+              <div class="card-header">
+                <h3 class="card-title">Backend Analytical Engine Service</h3>
+                <span class="status-pill status-pill-emerald" id="backend-status-pill">FastAPI Online</span>
+              </div>
+
+              <div class="service-details-list">
+                <div class="service-item">
+                  <span class="service-key">Local Endpoint:</span>
+                  <span class="service-val mono">http://127.0.0.1:8000/api</span>
+                </div>
+                <div class="service-item">
+                  <span class="service-key">Interactive API Docs:</span>
+                  <a href="http://127.0.0.1:8000/docs" target="_blank" class="service-val link text-gold">http://127.0.0.1:8000/docs</a>
+                </div>
+                <div class="service-item">
+                  <span class="service-key">Endpoints Verified:</span>
+                  <span class="service-val mono">/status, /contracts, /prices, /comparison, /signals, /backtest, /import</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- CSV Import Modal Dialog -->
+  <div class="modal-backdrop" id="import-modal" aria-hidden="true">
+    <div class="modal-card">
+      <button class="modal-close-btn" id="btn-close-modal" aria-label="Close modal">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+
+      <div class="modal-header">
+        <div class="modal-icon-box">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#D1B15F" stroke-width="2"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
+        </div>
+        <div>
+          <h3 class="modal-title">Import Genuine MCX Bhavcopy</h3>
+          <p class="modal-subtitle">Upload official settlement CSV from Multi Commodity Exchange of India</p>
+        </div>
+      </div>
+
+      <!-- Drag & Drop Dropzone -->
+      <div class="dropzone" id="csv-dropzone">
+        <input type="file" id="csv-file-input" accept=".csv" class="file-input-hidden">
+        <div class="dropzone-inner" id="dropzone-label">
+          <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#71717A" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          <span class="dropzone-prompt">Click or drag & drop MCX Bhavcopy CSV</span>
+          <span class="dropzone-hint">Supports canonical headers: Date, Symbol, Expiry, Open, High, Low, Close, Volume</span>
+        </div>
+      </div>
+
+      <!-- Live File Preview -->
+      <div class="preview-area" id="csv-preview-area" style="display: none;">
+        <span class="preview-title">Data Preview</span>
+        <pre class="preview-pre" id="csv-preview-text"></pre>
+      </div>
+
+      <!-- Status Alert -->
+      <div class="alert-box" id="modal-alert-box" style="display: none;"></div>
+
+      <!-- Modal Actions -->
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btn-modal-cancel">Cancel</button>
+        <button class="btn btn-primary" id="btn-modal-upload" disabled>Ingest & Normalize CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GoldPulse Core Application Script -->
+  <script src="js/script.js"></script>
+</body>
+</html>
